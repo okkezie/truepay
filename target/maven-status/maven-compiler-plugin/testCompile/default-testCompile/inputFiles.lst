@@ -1,0 +1,10 @@
+/testbed/truepay/src/test/java/com/truepay/wallet/WalletServiceApplicationTests.java
+/testbed/truepay/src/test/java/com/truepay/wallet/controller/AccountControllerTest.java
+/testbed/truepay/src/test/java/com/truepay/wallet/controller/AuthControllerTest.java
+/testbed/truepay/src/test/java/com/truepay/wallet/controller/TransactionControllerTest.java
+/testbed/truepay/src/test/java/com/truepay/wallet/controller/WalletControllerTest.java
+/testbed/truepay/src/test/java/com/truepay/wallet/integration/WalletIntegrationTest.java
+/testbed/truepay/src/test/java/com/truepay/wallet/service/AccountServiceTest.java
+/testbed/truepay/src/test/java/com/truepay/wallet/service/AuthServiceTest.java
+/testbed/truepay/src/test/java/com/truepay/wallet/service/TransactionServiceTest.java
+/testbed/truepay/src/test/java/com/truepay/wallet/service/WalletServiceTest.java

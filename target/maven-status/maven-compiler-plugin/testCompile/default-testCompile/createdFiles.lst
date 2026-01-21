@@ -1,0 +1,10 @@
+com/truepay/wallet/service/AuthServiceTest.class
+com/truepay/wallet/controller/AuthControllerTest.class
+com/truepay/wallet/controller/AccountControllerTest.class
+com/truepay/wallet/service/WalletServiceTest.class
+com/truepay/wallet/controller/TransactionControllerTest.class
+com/truepay/wallet/controller/WalletControllerTest.class
+com/truepay/wallet/service/AccountServiceTest.class
+com/truepay/wallet/service/TransactionServiceTest.class
+com/truepay/wallet/WalletServiceApplicationTests.class
+com/truepay/wallet/integration/WalletIntegrationTest.class

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.truepay.wallet.integration.WalletIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.38 s -- in com.truepay.wallet.integration.WalletIntegrationTest
