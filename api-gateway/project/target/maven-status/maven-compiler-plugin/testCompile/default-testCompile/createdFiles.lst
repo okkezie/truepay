@@ -1,0 +1,3 @@
+com/truepay/gateway/ApiGatewayApplicationTest.class
+com/truepay/gateway/filter/LoggingFilterTest.class
+com/truepay/gateway/ApiGatewayIntegrationTest.class
