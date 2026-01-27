@@ -1,6 +1,0 @@
-/testbed/truepay-gateway/api-gateway/project/src/main/java/com/truepay/gateway/config/WalletServiceConfig.java
-/testbed/truepay-gateway/api-gateway/project/src/main/java/com/truepay/gateway/filter/LoggingFilter.java
-/testbed/truepay-gateway/api-gateway/project/src/main/java/com/truepay/gateway/ApiGatewayApplication.java
-/testbed/truepay-gateway/api-gateway/project/src/main/java/com/truepay/gateway/filter/ErrorHandlingFilter.java
-/testbed/truepay-gateway/api-gateway/project/src/main/java/com/truepay/gateway/config/GatewayConfig.java
-/testbed/truepay-gateway/api-gateway/project/src/main/java/com/truepay/gateway/config/CustomErrorWebExceptionHandler.java

@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.truepay.wallet.controller.WalletControllerTest
--------------------------------------------------------------------------------
-Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.953 s -- in com.truepay.wallet.controller.WalletControllerTest
