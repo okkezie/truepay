@@ -7,7 +7,7 @@ import com.truepay.wallet.dto.response.WalletResponse;
 import com.truepay.wallet.enums.Currency;
 import com.truepay.wallet.enums.WalletStatus;
 import com.truepay.wallet.exception.ResourceNotFoundException;
-import com.truepay.wallet.security.JwtService;
+
 import com.truepay.wallet.service.WalletService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,9 +45,6 @@ class WalletControllerTest {
 
     @MockitoBean
     private WalletService walletService;
-
-    @MockitoBean
-    private JwtService jwtService;
 
     private final UUID walletId = UUID.randomUUID();
     private final UUID accountId = UUID.randomUUID();

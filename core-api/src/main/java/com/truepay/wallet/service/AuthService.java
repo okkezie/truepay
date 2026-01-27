@@ -1,8 +1,6 @@
 package com.truepay.wallet.service;
 
-import com.truepay.wallet.dto.request.LoginRequest;
 import com.truepay.wallet.dto.request.RegisterRequest;
-import com.truepay.wallet.dto.response.AuthResponse;
 import com.truepay.wallet.dto.response.RegistrationResponse;
 import com.truepay.wallet.dto.response.UserResponse;
 import com.truepay.wallet.entity.Account;
@@ -17,14 +15,11 @@ import com.truepay.wallet.exception.ResourceNotFoundException;
 import com.truepay.wallet.exception.UnauthorizedException;
 import com.truepay.wallet.repository.AccountRepository;
 import com.truepay.wallet.repository.UserRepository;
-import com.truepay.wallet.security.JwtService;
 import com.truepay.wallet.util.AccountNumberGenerator;
 import com.truepay.wallet.util.WalletAddressGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -42,8 +37,6 @@ public class AuthService {
     private final UserRepository userRepository;
     private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
-    private final AuthenticationManager authenticationManager;
     private final AccountNumberGenerator accountNumberGenerator;
     private final WalletAddressGenerator walletAddressGenerator;
     private final ModelMapper modelMapper;
@@ -122,36 +115,7 @@ public class AuthService {
                 .build();
     }
 
-    public AuthResponse login(LoginRequest request) {
-        log.info("User login attempt: {}", request.getEmail());
-        
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
-        );
 
-        User user = userRepository.findByEmailWithAccount(request.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-
-        // Check if email is verified
-        if (!user.isEmailVerified()) {
-            log.warn("Login attempt with unverified email: {}", request.getEmail());
-            throw new UnauthorizedException("Email not verified. Please verify your email before logging in.");
-        }
-
-        String token = jwtService.generateToken(user);
-
-        log.info("User logged in successfully: {}", user.getEmail());
-
-        UUID accountId = user.getAccount() != null ? user.getAccount().getId() : null;
-
-        return AuthResponse.builder()
-                .accessToken(token)
-                .tokenType("Bearer")
-                .expiresIn(jwtService.getExpirationTime())
-                .accountId(accountId)
-                .user(mapToUserResponse(user))
-                .build();
-    }
 
     @Transactional
     public void verifyEmail(String token) {

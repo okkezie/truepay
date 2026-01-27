@@ -1,8 +1,6 @@
 package com.truepay.wallet.service;
 
-import com.truepay.wallet.dto.request.LoginRequest;
 import com.truepay.wallet.dto.request.RegisterRequest;
-import com.truepay.wallet.dto.response.AuthResponse;
 import com.truepay.wallet.dto.response.RegistrationResponse;
 import com.truepay.wallet.entity.Account;
 import com.truepay.wallet.entity.User;
@@ -13,7 +11,7 @@ import com.truepay.wallet.exception.InvalidOperationException;
 import com.truepay.wallet.exception.UnauthorizedException;
 import com.truepay.wallet.repository.AccountRepository;
 import com.truepay.wallet.repository.UserRepository;
-import com.truepay.wallet.security.JwtService;
+
 import com.truepay.wallet.util.AccountNumberGenerator;
 import com.truepay.wallet.util.WalletAddressGenerator;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,12 +49,6 @@ class AuthServiceTest {
     private PasswordEncoder passwordEncoder;
 
     @Mock
-    private JwtService jwtService;
-
-    @Mock
-    private AuthenticationManager authenticationManager;
-
-    @Mock
     private AccountNumberGenerator accountNumberGenerator;
 
     @Mock
@@ -69,7 +61,7 @@ class AuthServiceTest {
     private AuthService authService;
 
     private RegisterRequest registerRequest;
-    private LoginRequest loginRequest;
+
     private User user;
     private User verifiedUser;
     private Account account;
@@ -92,10 +84,7 @@ class AuthServiceTest {
                 .walletName("My USD Wallet")
                 .build();
 
-        loginRequest = LoginRequest.builder()
-                .email("test@example.com")
-                .password("password123")
-                .build();
+
 
         user = User.builder()
                 .email("test@example.com")
@@ -160,8 +149,6 @@ class AuthServiceTest {
         assertThat(response.getUser().isEmailVerified()).isFalse();
         verify(userRepository).save(any(User.class));
         verify(accountRepository).save(any());
-        // Verify JWT token is NOT generated
-        verify(jwtService, never()).generateToken(any(User.class));
     }
 
     @Test
@@ -177,40 +164,7 @@ class AuthServiceTest {
         verify(userRepository, never()).save(any(User.class));
     }
 
-    @Test
-    void login_shouldReturnToken_whenEmailIsVerified() {
-        // Given
-        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
-                .thenReturn(null);
-        when(userRepository.findByEmailWithAccount(anyString())).thenReturn(Optional.of(verifiedUser));
-        when(jwtService.generateToken(any(User.class))).thenReturn("jwt-token");
-        when(jwtService.getExpirationTime()).thenReturn(86400000L);
 
-        // When
-        AuthResponse response = authService.login(loginRequest);
-
-        // Then
-        assertThat(response).isNotNull();
-        assertThat(response.getAccessToken()).isEqualTo("jwt-token");
-        assertThat(response.getTokenType()).isEqualTo("Bearer");
-        assertThat(response.getAccountId()).isEqualTo(accountId);
-        verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-    }
-
-    @Test
-    void login_shouldThrowException_whenEmailIsNotVerified() {
-        // Given
-        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
-                .thenReturn(null);
-        when(userRepository.findByEmailWithAccount(anyString())).thenReturn(Optional.of(user));
-
-        // When/Then
-        assertThatThrownBy(() -> authService.login(loginRequest))
-                .isInstanceOf(UnauthorizedException.class)
-                .hasMessageContaining("Email not verified");
-
-        verify(jwtService, never()).generateToken(any(User.class));
-    }
 
     @Test
     void verifyEmail_shouldVerifyEmail_whenTokenIsValid() {

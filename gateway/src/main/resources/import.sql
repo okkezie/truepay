@@ -1,0 +1,6 @@
+-- Sample clients and users for testing
+INSERT INTO `Client` (id, client_id, client_secret, client_name, redirect_uris, scopes, grant_types, enabled) VALUES (1, 'web-client', '$2a$10$8K1p8ZM5p4Y7.2X8wJfOse8H9pJc8Z9pJc8Z9pJc8Z9pJc8Z9pJc8', 'Web Client', 'http://localhost:8081/login/oauth2/code/web-client,http://localhost:8081/swagger-ui/oauth2-redirect.html', 'read,write', 'authorization_code,refresh_token', true);
+INSERT INTO `Client` (id, client_id, client_secret, client_name, redirect_uris, scopes, grant_types, enabled) VALUES (2, 'mobile-client', '$2a$10$8K1p8ZM5p4Y7.2X8wJfOse8H9pJc8Z9pJc8Z9pJc8Z9pJc8Z9pJc8', 'Mobile Client', 'http://localhost:8081/login/oauth2/code/mobile-client', 'read,write', 'authorization_code,refresh_token', true);
+
+INSERT INTO `User` (id, username, password, email, role, enabled) VALUES (1, 'admin', '$2a$10$8K1p8ZM5p4Y7.2X8wJfOse8H9pJc8Z9pJc8Z9pJc8Z9pJc8Z9pJc8', 'admin@truepay.com', 'ADMIN', true);
+INSERT INTO `User` (id, username, password, email, role, enabled) VALUES (2, 'user', '$2a$10$8K1p8ZM5p4Y7.2X8wJfOse8H9pJc8Z9pJc8Z9pJc8Z9pJc8Z9pJc8', 'user@truepay.com', 'USER', true);

@@ -1,9 +1,7 @@
 package com.truepay.wallet.controller;
 
-import com.truepay.wallet.dto.request.LoginRequest;
 import com.truepay.wallet.dto.request.RegisterRequest;
 import com.truepay.wallet.dto.response.ApiResponse;
-import com.truepay.wallet.dto.response.AuthResponse;
 import com.truepay.wallet.dto.response.Link;
 import com.truepay.wallet.dto.response.RegistrationResponse;
 import com.truepay.wallet.service.AuthService;
@@ -44,22 +42,7 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(apiResponse);
     }
 
-    @PostMapping("/login")
-    @Operation(summary = "Authenticate user", 
-               description = "Authenticates a user and returns a JWT token. Email must be verified.")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
-        log.info("Login request received for email: {}", request.getEmail());
-        AuthResponse response = authService.login(request);
-        
-        ApiResponse<AuthResponse> apiResponse = ApiResponse.success("Login successful", response)
-                .addLink(Link.self(BASE_URL + "/auth/login", "POST"))
-                .addLink("account", BASE_URL + "/accounts/" + response.getAccountId())
-                .addLink("account-me", BASE_URL + "/accounts/me")
-                .addLink("wallets", BASE_URL + "/wallets")
-                .addLink("transactions", BASE_URL + "/transactions");
-        
-        return ResponseEntity.ok(apiResponse);
-    }
+
 
     @GetMapping("/verify-email")
     @Operation(summary = "Verify email address", 

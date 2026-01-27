@@ -8,7 +8,7 @@ import com.truepay.wallet.enums.TransactionStatus;
 import com.truepay.wallet.enums.TransactionType;
 import com.truepay.wallet.exception.CurrencyMismatchException;
 import com.truepay.wallet.exception.InsufficientFundsException;
-import com.truepay.wallet.security.JwtService;
+
 import com.truepay.wallet.service.TransactionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,9 +45,6 @@ class TransactionControllerTest {
 
     @MockitoBean
     private TransactionService transactionService;
-
-    @MockitoBean
-    private JwtService jwtService;
 
     private final UUID sourceWalletId = UUID.randomUUID();
     private final UUID destinationWalletId = UUID.randomUUID();

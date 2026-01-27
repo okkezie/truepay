@@ -1,9 +1,7 @@
 package com.truepay.wallet.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.truepay.wallet.dto.request.LoginRequest;
 import com.truepay.wallet.dto.request.RegisterRequest;
-import com.truepay.wallet.dto.response.AuthResponse;
 import com.truepay.wallet.dto.response.RegistrationResponse;
 import com.truepay.wallet.dto.response.UserResponse;
 import com.truepay.wallet.enums.Currency;
@@ -132,68 +130,9 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.error").value("Validation Failed"));
     }
 
-    @Test
-    void login_shouldReturn200_whenEmailIsVerified() throws Exception {
-        // Given
-        LoginRequest request = LoginRequest.builder()
-                .email("test@example.com")
-                .password("password123")
-                .build();
 
-        AuthResponse authResponse = AuthResponse.builder()
-                .accessToken("jwt-token")
-                .tokenType("Bearer")
-                .expiresIn(86400000L)
-                .accountId(UUID.randomUUID())
-                .user(UserResponse.builder()
-                        .emailVerified(true)
-                        .build())
-                .build();
 
-        when(authService.login(any(LoginRequest.class))).thenReturn(authResponse);
 
-        // When/Then
-        mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.accessToken").value("jwt-token"))
-                .andExpect(jsonPath("$.data.accountId").exists());
-    }
-
-    @Test
-    void login_shouldReturn401_whenEmailIsNotVerified() throws Exception {
-        // Given
-        LoginRequest request = LoginRequest.builder()
-                .email("test@example.com")
-                .password("password123")
-                .build();
-
-        when(authService.login(any(LoginRequest.class)))
-                .thenThrow(new UnauthorizedException("Email not verified. Please verify your email before logging in."));
-
-        // When/Then
-        mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Email not verified. Please verify your email before logging in."));
-    }
-
-    @Test
-    void login_shouldReturn400_whenEmailMissing() throws Exception {
-        // Given
-        LoginRequest request = LoginRequest.builder()
-                .password("password123")
-                .build();
-
-        // When/Then
-        mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
-    }
 
     @Test
     void verifyEmail_shouldReturn200_whenTokenIsValid() throws Exception {
