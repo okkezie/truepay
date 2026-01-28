@@ -1,6 +1,22 @@
 package com.truepay.wallet.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import org.modelmapper.ModelMapper;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.truepay.wallet.dto.request.LoginRequest;
 import com.truepay.wallet.dto.request.RegisterRequest;
+import com.truepay.wallet.dto.response.AuthResponse;
 import com.truepay.wallet.dto.response.RegistrationResponse;
 import com.truepay.wallet.dto.response.UserResponse;
 import com.truepay.wallet.entity.Account;
@@ -16,18 +32,11 @@ import com.truepay.wallet.exception.UnauthorizedException;
 import com.truepay.wallet.repository.AccountRepository;
 import com.truepay.wallet.repository.UserRepository;
 import com.truepay.wallet.util.AccountNumberGenerator;
+import com.truepay.wallet.util.JwtUtil;
 import com.truepay.wallet.util.WalletAddressGenerator;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.modelmapper.ModelMapper;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -40,6 +49,8 @@ public class AuthService {
     private final AccountNumberGenerator accountNumberGenerator;
     private final WalletAddressGenerator walletAddressGenerator;
     private final ModelMapper modelMapper;
+    private final JwtUtil jwtUtil;
+    private final AuthenticationManager authenticationManager;
 
     private static final int VERIFICATION_TOKEN_VALIDITY_HOURS = 24;
 
@@ -113,6 +124,52 @@ public class AuthService {
                 .user(mapToUserResponse(user))
                 .message("Registration successful. Please verify your email before logging in.")
                 .build();
+    }
+
+    @Transactional(readOnly = true)
+    public AuthResponse login(LoginRequest request) {
+        log.info("Login attempt for email: {}", request.getEmail());
+
+        try {
+            // Authenticate the user
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
+            );
+
+            // Get user details
+            User user = userRepository.findByEmail(request.getEmail())
+                    .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+
+            // Check if email is verified
+            if (!user.isEmailVerified()) {
+                throw new UnauthorizedException("Please verify your email before logging in");
+            }
+
+            // Get user's account
+            Account account = accountRepository.findByUserId(user.getId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found for user"));
+
+            // Generate JWT token
+            String token = jwtUtil.generateToken(
+                    user.getEmail(),
+                    user.getId().toString(),
+                    account.getId().toString()
+            );
+
+            log.info("Login successful for user: {}", user.getEmail());
+
+            return AuthResponse.builder()
+                    .accessToken(token)
+                    .tokenType("Bearer")
+                    .expiresIn(jwtUtil.getExpirationTime() / 1000) // Convert to seconds
+                    .accountId(account.getId())
+                    .user(mapToUserResponse(user))
+                    .build();
+
+        } catch (BadCredentialsException e) {
+            log.error("Invalid credentials for email: {}", request.getEmail());
+            throw new UnauthorizedException("Invalid email or password");
+        }
     }
 
 

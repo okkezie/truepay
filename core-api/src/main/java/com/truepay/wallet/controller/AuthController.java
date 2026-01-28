@@ -1,19 +1,28 @@
 package com.truepay.wallet.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.truepay.wallet.dto.request.LoginRequest;
 import com.truepay.wallet.dto.request.RegisterRequest;
 import com.truepay.wallet.dto.response.ApiResponse;
+import com.truepay.wallet.dto.response.AuthResponse;
 import com.truepay.wallet.dto.response.Link;
 import com.truepay.wallet.dto.response.RegistrationResponse;
 import com.truepay.wallet.service.AuthService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -40,6 +49,21 @@ public class AuthController {
                 .addLink("login", BASE_URL + "/auth/login", "POST");
         
         return ResponseEntity.status(HttpStatus.CREATED).body(apiResponse);
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "Login user", 
+               description = "Authenticates user with email and password, returns JWT token")
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
+        log.info("Login request received for email: {}", request.getEmail());
+        AuthResponse response = authService.login(request);
+        
+        ApiResponse<AuthResponse> apiResponse = ApiResponse.success("Login successful", response)
+                .addLink(Link.self(BASE_URL + "/auth/login", "POST"))
+                .addLink("account", BASE_URL + "/accounts/me")
+                .addLink("wallets", BASE_URL + "/wallets");
+        
+        return ResponseEntity.ok(apiResponse);
     }
 
 

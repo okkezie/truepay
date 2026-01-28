@@ -25,13 +25,31 @@ spring:
   cloud:
     gateway:
       routes:
-        - id: wallet-service
-          uri: lb://wallet-service
+        - id: core-api-docs
+          uri: http://localhost:8080
           predicates:
-            - Path=/api/v1/**
+            - Path=/core-api/v3/api-docs,/core-api/v3/api-docs/**
           filters:
-            - StripPrefix=0
+            - RewritePath=/core-api(?<segment>.*), ${segment}
     loadbalancer:
       configurations:
         default:
           type: round-robin
+
+# SpringDoc OpenAPI Configuration
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    urls:
+      - name: Gateway - OAuth2 Authentication
+        url: /v3/api-docs
+      - name: Wallet Service
+        url: /core-api/v3/api-docs
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: false
+

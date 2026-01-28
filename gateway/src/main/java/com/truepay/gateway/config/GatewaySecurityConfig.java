@@ -21,7 +21,12 @@ public class GatewaySecurityConfig {
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
         http
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/oauth2/**", "/login", "/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/webjars/**").permitAll()
+                        // Public endpoints
+                        .pathMatchers("/oauth2/**", "/login", "/error").permitAll()
+                        .pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/webjars/**", "/core-api/**").permitAll()
+                        // Auth endpoints should be public
+                        .pathMatchers("/api/v1/auth/**").permitAll()
+                        // All other API endpoints require authentication
                         .pathMatchers("/api/**").authenticated()
                         .anyExchange().permitAll()
                 )

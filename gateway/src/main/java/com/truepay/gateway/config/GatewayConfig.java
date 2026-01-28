@@ -19,19 +19,12 @@ public class GatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
+                // Main wallet service API routes with OAuth2 header filter
                 .route("wallet-service", r -> r
                         .path("/api/v1/**")
                         .filters(f -> f.filter(oAuth2HeaderFilter))
                         .uri("http://localhost:8080"))
-                .route("swagger-ui", r -> r
-                        .path("/swagger-ui.html", "/swagger-ui/**")
-                        .uri("http://localhost:8080"))
-                .route("api-docs", r -> r
-                        .path("/v3/api-docs/**")
-                        .uri("http://localhost:8080"))
-                .route("webjars", r -> r
-                        .path("/webjars/**")
-                        .uri("http://localhost:8080"))
+                
                 .build();
     }
 }
